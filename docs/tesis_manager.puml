@@ -1,0 +1,130 @@
+@startuml
+' Tesis Manager - Class Diagram (generated)
+' Packages
+package "model" {
+  class Persona {
+    - nombre: String
+    - identificador: String
+    - email: String
+    + Persona(nombre, identificador, email)
+    + getNombre(): String
+    + getIdentificador(): String
+    + getEmail(): String
+    + setNombre(nombre): void
+    + setIdentificador(identificador): void
+    + setEmail(email): void
+    + toString(): String
+  }
+
+  abstract class Tesis {
+    - titulo: String
+    - autor: Persona
+    - tutores: List<Persona>
+    - consultantes: List<Persona>
+    - horasPorMes: Map<Integer, Double>
+    + Tesis(titulo, autor)
+    + getTitulo(): String
+    + setTitulo(titulo): void
+    + getAutor(): Persona
+    + setAutor(autor): void
+    + agregarTutor(Persona): void
+    + agregarConsultante(Persona): void
+    + registrarHoras(int, double): void
+    + calcularPromedioHoras(): double
+    + calcularTotalHoras(): double
+    + calcularIndiceAsesoriaBase(): double
+    + calcularIndiceAsesoria(): double {abstract}
+    + toString(): String
+  }
+
+  class GestionInformacion {
+    - esInformatica: boolean
+    - nivelAplicacion: GestionInformacion.NivelAplicacion
+    + GestionInformacion(titulo, autor, esInformatica, nivelAplicacion)
+    + isEsInformatica(): boolean
+    + setEsInformatica(boolean): void
+    + getNivelAplicacion(): NivelAplicacion
+    + setNivelAplicacion(NivelAplicacion): void
+    + calcularIndiceAsesoria(): double
+  }
+
+  class Investigacion {
+    - metodosEmpleados: Set<MetodoInvestigacion>
+    - camposAplicacion: Set<CampoAplicacion>
+    - porcentajeAplicabilidad: double
+    + Investigacion(titulo, autor, porcentajeAplicabilidad)
+    + agregarMetodo(MetodoInvestigacion): void
+    + agregarCampoAplicacion(CampoAplicacion): void
+    + getPorcentajeAplicabilidad(): double
+    + setPorcentajeAplicabilidad(double): void
+    + calcularIndiceAsesoria(): double
+  }
+
+  class Facultad {
+    - nombre: String
+    - universidad: String
+    - decano: Persona
+    - tesis: List<Tesis>
+    + Facultad(nombre, universidad, decano)
+    + getNombre(): String
+    + setNombre(String): void
+    + getUniversidad(): String
+    + setUniversidad(String): void
+    + getDecano(): Persona
+    + setDecano(Persona): void
+    + getTesis(): List<Tesis>
+    + agregarTesis(Tesis): void
+    + toString(): String
+  }
+}
+
+package "service" {
+  class FacultadService {
+    - facultad: Facultad
+    + FacultadService(facultad)
+    + getFacultad(): Facultad
+    + setFacultad(Facultad): void
+    + agregarTesis(Tesis): void
+    + calcularTotalHorasTutoresInvestigacion(): double
+    + obtenerGestionInformacionConMenorIndice(): List<Tesis>
+    + obtenerInvestigacionesConMenorIndice(): List<Tesis>
+    + obtenerTodasLasTesisConMenorIndice(): List<Tesis>
+    + generarReporteEstadisticas(): String
+  }
+}
+
+package "ui" {
+  class Main {
+    + main(args): void
+    + start(Stage): void
+  }
+
+  class MainController {
+    - facultadService: FacultadService
+    - facultadActual: Facultad
+    + initialize(): void
+    + onAgregarFacultad(): void
+    + onAgregarTesis(): void
+    + onReporteTotalHorasTutores(): void
+    + onReporteGestionMenorIndice(): void
+  }
+
+  class TesisDialog {}
+  class PersonaDialog {}
+  class HorasDialog {}
+}
+
+' Relationships
+Facultad "1" o-- "*" Tesis : contains
+Tesis --> Persona : autor
+Tesis "*" -- "*" Persona : tutores/consultantes
+GestionInformacion -|> Tesis
+Investigacion -|> Tesis
+FacultadService --> Facultad : uses
+MainController --> FacultadService : uses
+MainController --> TesisDialog : creates
+MainController --> HorasDialog : creates
+MainController --> PersonaDialog : creates
+Main --> MainController : launches
+
+@enduml
